@@ -1,7 +1,11 @@
 <!-- Keep a Changelog guide -> https://keepachangelog.com -->
 
-# find-author Changelog
+# json-inject Changelog
 
-## [Unreleased]
-### Added
-- Initial scaffold created from [IntelliJ Platform Plugin Template](https://github.com/JetBrains/intellij-platform-plugin-template)
+## [1.0.0]
+
+- 1.00 JSON value injection Markdown/JSON And Edit.
+
+# 中文更新日志
+
+- 1.00 JSON 值注入 Markdown/JSON 与左侧点击编辑

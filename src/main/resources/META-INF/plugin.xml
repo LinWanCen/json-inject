@@ -1,18 +1,22 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
-<idea-plugin>
-    <id>com.github.linwancen.findauthor</id>
-    <name>IntelliJ Platform Plugin find-author</name>
-    <vendor>linwancen</vendor>
+<idea-plugin url="https://plugins.jetbrains.com/plugin/32035-json-inject">
+    <id>io.github.linwancen.plugin.inject</id>
+    <name>Json Inject</name>
+    <vendor email="1498425439@qq.com" url="https://github.com/LinWanCen/json-inject">林万程</vendor>
 
     <depends>com.intellij.modules.platform</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.github.linwancen.findauthor.services.MyApplicationService"/>
-        <projectService serviceImplementation="com.github.linwancen.findauthor.services.MyProjectService"/>
+        <multiHostInjector implementation="io.github.linwancen.plugin.inject.RegexpInjector"/>
+        <codeInsight.lineMarkerProvider implementationClass="io.github.linwancen.plugin.inject.EditInjector"
+                                        language=""/>
+
+        <applicationConfigurable parentId="tools"
+                                 instance="io.github.linwancen.plugin.inject.settings.AppSettingsConfigurable"
+                                 id="io.github.linwancen.plugin.inject.settings.AppSettingsConfigurable"
+                                 displayName="JSON Inject"/>
+        <applicationService serviceImplementation="io.github.linwancen.plugin.inject.settings.AppSettingsState"/>
+        <applicationService serviceImplementation="io.github.linwancen.plugin.inject.settings.I18n"/>
     </extensions>
 
-    <applicationListeners>
-        <listener class="com.github.linwancen.findauthor.listeners.MyProjectManagerListener"
-                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
-    </applicationListeners>
 </idea-plugin>

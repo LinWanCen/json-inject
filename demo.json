@@ -1,0 +1,14 @@
+{
+  "model": "gpt-5.5",
+  "messages": [
+    {
+      "role": "user",
+      "content": "# count\n- hello world"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "xxx",
+      "content": "{\"count\": 17}"
+    }
+  ]
+}
