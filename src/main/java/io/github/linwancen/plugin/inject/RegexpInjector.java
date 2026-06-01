@@ -3,13 +3,12 @@ package io.github.linwancen.plugin.inject;
 import com.intellij.lang.Language;
 import com.intellij.lang.injection.MultiHostInjector;
 import com.intellij.lang.injection.MultiHostRegistrar;
-import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.ElementManipulators;
-import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiLanguageInjectionHost;
+import com.intellij.psi.util.PsiTreeUtil;
 import io.github.linwancen.plugin.inject.settings.AppSettingsState;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,14 +19,39 @@ public class RegexpInjector implements MultiHostInjector {
     @Override
     public void getLanguagesToInject(@NotNull MultiHostRegistrar registrar, @NotNull PsiElement context) {
         if (context instanceof PsiLanguageInjectionHost) {
+            PsiFile psiFile = context.getContainingFile();
+            String fileLang = psiFile == null ? null : psiFile.getLanguage().getID();
             PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) context;
-            TextRange valueTextRange = ElementManipulators.getValueTextRange(host);
-            String value = host.getText().substring(valueTextRange.getStartOffset(), valueTextRange.getEndOffset());
+            PsiElement parent = host.getParent();
+            PsiLanguageInjectionHost[] hosts;
+            if (parent != null && parent.getText().contains("+")) {
+                hosts = PsiTreeUtil.getChildrenOfType(parent, PsiLanguageInjectionHost.class);
+            } else {
+                hosts = new PsiLanguageInjectionHost[]{host};
+            }
+            if (hosts == null || hosts.length == 0) {
+                return;
+            }
+            StringBuilder builder = new StringBuilder();
+            TextRange[] textRanges = new TextRange[hosts.length];
+            for (int i = 0; i < hosts.length; i++) {
+                PsiLanguageInjectionHost child = hosts[i];
+                TextRange valueTextRange = ElementManipulators.getValueTextRange(child);
+                int startOffset = valueTextRange.getStartOffset();
+                int endOffset = valueTextRange.getEndOffset();
+                String value = child.getText().substring(startOffset, endOffset);
+                textRanges[i] = valueTextRange;
+                builder.append(value);
+            }
+            String text = builder.toString();
             Language language = null;
             String prefix = null;
             String suffix = null;
             for (@NotNull LangBean langBean : AppSettingsState.getInstance().langBeans) {
-                Matcher m = langBean.pattern.matcher(value);
+                if (!langBean.fileLang.isBlank() && !langBean.fileLang.equals(fileLang)) {
+                    continue;
+                }
+                Matcher m = langBean.pattern.matcher(text);
                 if (m.find()) {
                     language = Language.findLanguageByID(langBean.id);
                     prefix = langBean.prefix;
@@ -38,9 +62,13 @@ public class RegexpInjector implements MultiHostInjector {
             if (language == null) {
                 return;
             }
-            registrar.startInjecting(language)
-                    .addPlace(prefix, suffix, host, valueTextRange)
-                    .doneInjecting();
+            registrar.startInjecting(language);
+            for (int i = 0; i < hosts.length; i++) {
+                String p = (i == 0) ? prefix : null;
+                String s = (i == hosts.length - 1) ? suffix : null;
+                registrar.addPlace(p, s, hosts[i], textRanges[i]);
+            }
+            registrar.doneInjecting();
         }
     }
 

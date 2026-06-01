@@ -25,9 +25,11 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
 
     @NotNull
     public transient LangBean[] langBeans = Arrays.stream(new LangBean[]{
-            LangBean.of("JSON5", "^[{\\[][^{]", "", ""),
-            LangBean.of("XML", "^<", "", ""),
-            LangBean.of("Markdown", "\\\\[\"\\w\\\\]", "", ""),
+            LangBean.of("","JSON5", "^[{\\[][^{]", "", ""),
+            LangBean.of("","XML", "^<", "", ""),
+            LangBean.of("","JAVA", "^(com|org|io|cn)\\.", "/** @see ", " */"),
+            LangBean.of("JSON","Markdown", "\\\\[\"\\w\\\\]", "", ""),
+            LangBean.of("JSON5","Markdown", "\\\\[\"\\w\\\\]", "", ""),
     }).filter(Objects::nonNull).toArray(LangBean[]::new);
 
     public static final Pattern LINE_PATTERN = Pattern.compile("\n|\r|\r\n");
@@ -44,8 +46,8 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
         String[] split = LINE_PATTERN.split(s);
         this.langBeans = Arrays.stream(split)
                 .map(it -> SPLIT_PATTERN.split(it, -1))
-                .filter(it -> it.length == 4)
-                .map(it -> LangBean.of(it[0], it[1], it[2], it[3]))
+                .filter(it -> it.length == 5)
+                .map(it -> LangBean.of(it[0], it[1], it[2], it[3], it[4]))
                 .filter(Objects::nonNull)
                 .toArray(LangBean[]::new);
     }

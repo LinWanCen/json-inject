@@ -7,9 +7,9 @@
 
 <!-- Plugin description -->
 
-JSON value injection Markdown/JSON And Edit.
+JSON value injection Markdown/JSON/ClassName And Edit.
 
-JSON 值注入 Markdown/JSON 与左侧点击编辑。
+JSON 值注入 Markdown/JSON/ClassName 与左侧点击编辑。
 
 - Config: settings -> Tools -> JSON Inject
 

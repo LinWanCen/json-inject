@@ -16,6 +16,7 @@ import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiLanguageInjectionHost;
+import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.util.IncorrectOperationException;
 import org.jetbrains.annotations.NotNull;
 
@@ -34,6 +35,19 @@ public class EditInjector extends RelatedItemLineMarkerProvider {
         }
         PsiFile psiFile = element.getContainingFile();
         PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) element;
+        PsiElement parent = host.getParent();
+        PsiLanguageInjectionHost[] hosts;
+        if (parent != null && parent.getText().contains("+")) {
+            hosts = PsiTreeUtil.getChildrenOfType(parent, PsiLanguageInjectionHost.class);
+        } else {
+            hosts = new PsiLanguageInjectionHost[]{host};
+        }
+        if (hosts == null || hosts.length == 0) {
+            return;
+        }
+        if (hosts[0] != host) {
+            return;
+        }
         Project project = host.getProject();
         InjectedLanguageManager inject = InjectedLanguageManager.getInstance(project);
         List<Pair<PsiElement, TextRange>> list = inject.getInjectedPsiFiles(host);
@@ -41,6 +55,9 @@ public class EditInjector extends RelatedItemLineMarkerProvider {
             return;
         }
         for (Pair<PsiElement, TextRange> pair : list) {
+            if (pair.first.getLanguage().getID().equals("RegExp")) {
+                continue;
+            }
             int offset = host.getTextRange().getStartOffset() + pair.getSecond().getStartOffset();
             GutterIconNavigationHandler<PsiElement> handler = editHandler(project, psiFile, offset);
             RelatedItemLineMarkerInfo<PsiElement> info = RelatedItemLineMarkerInfoCompatible.create(

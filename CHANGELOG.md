@@ -4,8 +4,10 @@
 
 ## [1.0.0]
 
-- 1.00 JSON value injection Markdown/JSON And Edit.
+- 1.01 support string concat
+- 1.00 JSON value injection Markdown/JSON/ClassName And Edit.
 
 # 中文更新日志
 
-- 1.00 JSON 值注入 Markdown/JSON 与左侧点击编辑
+- 1.01 支持字符串拼接
+- 1.00 JSON 值注入 Markdown/JSON/ClassName 与左侧点击编辑
