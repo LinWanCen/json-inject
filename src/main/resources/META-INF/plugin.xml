@@ -11,6 +11,10 @@
         <codeInsight.lineMarkerProvider implementationClass="io.github.linwancen.plugin.inject.EditInjector"
                                         language=""/>
 
+        <defaultLiveTemplates file="/liveTemplates/json-inject-_.xml"/>
+        <defaultLiveTemplates file="/liveTemplates/json-inject-doc.xml"/>
+        <defaultLiveTemplates file="/liveTemplates/json-inject-xml.xml"/>
+
         <applicationConfigurable parentId="tools"
                                  instance="io.github.linwancen.plugin.inject.settings.AppSettingsConfigurable"
                                  id="io.github.linwancen.plugin.inject.settings.AppSettingsConfigurable"
