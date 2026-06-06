@@ -5,11 +5,13 @@ import com.intellij.codeInsight.daemon.RelatedItemLineMarkerInfo;
 import com.intellij.codeInsight.daemon.RelatedItemLineMarkerProvider;
 import com.intellij.codeInsight.intention.impl.QuickEditAction;
 import com.intellij.icons.AllIcons;
+import com.intellij.ide.DataManager;
 import com.intellij.lang.injection.InjectedLanguageManager;
+import com.intellij.openapi.actionSystem.DataContext;
+import com.intellij.openapi.actionSystem.LangDataKeys;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.markup.GutterIconRenderer;
-import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.Pair;
 import com.intellij.openapi.util.TextRange;
@@ -73,7 +75,8 @@ public class EditInjector extends RelatedItemLineMarkerProvider {
     public static GutterIconNavigationHandler<PsiElement> editHandler(Project project, PsiFile psiFile, int offset) {
         return (e, elt) ->
                 ApplicationManager.getApplication().invokeLater(() -> {
-                    Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
+                    DataContext dataContext = DataManager.getInstance().getDataContext(e.getComponent());
+                    Editor editor = dataContext.getData(LangDataKeys.EDITOR);
                     if (editor != null) {
                         try {
                             editor.getCaretModel().moveToOffset(offset);
