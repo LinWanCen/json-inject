@@ -40,7 +40,7 @@ public class RegexpInjector implements MultiHostInjector {
             PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) context;
             PsiElement parent = host.getParent();
             PsiLanguageInjectionHost[] hosts;
-            if (parent != null && parent.getText().contains("+")) {
+            if (parent != null && isMultiStr(parent)) {
                 hosts = PsiTreeUtil.getChildrenOfType(parent, PsiLanguageInjectionHost.class);
             } else {
                 hosts = new PsiLanguageInjectionHost[]{host};
@@ -86,6 +86,16 @@ public class RegexpInjector implements MultiHostInjector {
             }
             registrar.doneInjecting();
         }
+    }
+
+    private static boolean isMultiStr(PsiElement parent) {
+        PsiElement[] children = parent.getChildren();
+        for (PsiElement child : children) {
+            if ("+".equals(child.getText())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
