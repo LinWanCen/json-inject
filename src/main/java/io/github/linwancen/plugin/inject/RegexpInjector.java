@@ -16,9 +16,25 @@ import java.util.List;
 import java.util.regex.Matcher;
 
 public class RegexpInjector implements MultiHostInjector {
+
+    /** Prevents recursive callback to this method when getReference() causes StackOverflowError */
+    private static final ThreadLocal<Boolean> IN_INJECTION = new ThreadLocal<>();
+
     @Override
     public void getLanguagesToInject(@NotNull MultiHostRegistrar registrar, @NotNull PsiElement context) {
         if (context instanceof PsiLanguageInjectionHost) {
+            if (Boolean.TRUE.equals(IN_INJECTION.get())) {
+                return;
+            }
+            IN_INJECTION.set(Boolean.TRUE);
+            try {
+                // reference invalid if injected
+                if (context.getReference() != null) {
+                    return;
+                }
+            } finally {
+                IN_INJECTION.remove();
+            }
             PsiFile psiFile = context.getContainingFile();
             String fileLang = psiFile == null ? null : psiFile.getLanguage().getID();
             PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) context;
