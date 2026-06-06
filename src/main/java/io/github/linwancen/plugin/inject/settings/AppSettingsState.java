@@ -23,13 +23,17 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
     public static final AppSettingsState DEFAULT_SETTING = new AppSettingsState();
 
 
+    /**
+     * fileLang||lang||prefix||suffix||include1||include2||exclude1||exclude2
+     */
     @NotNull
     public transient LangBean[] langBeans = Arrays.stream(new LangBean[]{
-            LangBean.of("","JSON5", "^[{\\[][^{]", "", ""),
-            LangBean.of("","XML", "^<", "", ""),
-            LangBean.of("","JAVA", "^(com|org|io|cn)\\.", "/** @see ", " */"),
-            LangBean.of("JSON","Markdown", "\\\\[\"\\w\\\\]", "", ""),
-            LangBean.of("JSON5","Markdown", "\\\\[\"\\w\\\\]", "", ""),
+            LangBean.of("", "JSON5", "", "", "^[{][\"'\\s\\\\]", "[}]$", "", ""),
+            LangBean.of("", "JSON5", "", "", "^\\[[{\\s\\[\\\\]", "[\\s}\\]]]$", "", ""),
+            LangBean.of("", "XML", "", "", "^<[a-zA-Z!?/]", "", "", ""),
+            LangBean.of("", "JAVA", "/** @see ", " */", "^(?:com|org|io|cn)\\.", "", "", ""),
+            LangBean.of("JSON", "Markdown", "", "", "\\\\[\"\\w\\\\]", "", "", ""),
+            LangBean.of("JSON5", "Markdown", "", "", "\\\\[\"\\w\\\\]", "", "", ""),
     }).filter(Objects::nonNull).toArray(LangBean[]::new);
 
     public static final Pattern LINE_PATTERN = Pattern.compile("\n|\r|\r\n");
@@ -46,10 +50,13 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
         String[] split = LINE_PATTERN.split(s);
         this.langBeans = Arrays.stream(split)
                 .map(it -> SPLIT_PATTERN.split(it, -1))
-                .filter(it -> it.length == 5)
-                .map(it -> LangBean.of(it[0], it[1], it[2], it[3], it[4]))
+                .filter(it -> it.length == 8)
+                .map(it -> LangBean.of(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7]))
                 .filter(Objects::nonNull)
                 .toArray(LangBean[]::new);
+        if (langBeans.length == 0) {
+            this.langBeans = DEFAULT_SETTING.langBeans;
+        }
     }
 
 

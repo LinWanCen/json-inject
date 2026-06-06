@@ -11,9 +11,10 @@ import com.intellij.psi.PsiLanguageInjectionHost;
 import com.intellij.psi.util.PsiTreeUtil;
 import io.github.linwancen.plugin.inject.settings.AppSettingsState;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class RegexpInjector implements MultiHostInjector {
 
@@ -67,13 +68,14 @@ public class RegexpInjector implements MultiHostInjector {
                 if (!langBean.fileLang.isBlank() && !langBean.fileLang.equals(fileLang)) {
                     continue;
                 }
-                Matcher m = langBean.pattern.matcher(text);
-                if (m.find()) {
-                    language = Language.findLanguageByID(langBean.id);
-                    prefix = langBean.prefix;
-                    suffix = langBean.suffix;
-                    break;
-                }
+                if (find(text, langBean.exclude1) == Boolean.TRUE) continue;
+                if (find(text, langBean.exclude2) == Boolean.TRUE) continue;
+                if (find(text, langBean.include1) == Boolean.FALSE) continue;
+                if (find(text, langBean.include2) == Boolean.FALSE) continue;
+                language = Language.findLanguageByID(langBean.id);
+                prefix = langBean.prefix;
+                suffix = langBean.suffix;
+                break;
             }
             if (language == null) {
                 return;
@@ -86,6 +88,14 @@ public class RegexpInjector implements MultiHostInjector {
             }
             registrar.doneInjecting();
         }
+    }
+
+    @Nullable
+    private static Boolean find(String text, @NotNull Pattern pattern) {
+        if (pattern.pattern().isEmpty()) {
+            return null;
+        }
+        return pattern.matcher(text).find();
     }
 
     private static boolean isMultiStr(PsiElement parent) {

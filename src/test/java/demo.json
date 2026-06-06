@@ -2,6 +2,10 @@
   "model": "gpt-5.5",
   "messages": [
     {
+      "role": "system",
+      "content": "<available_skills>\n</available_skills>"
+    },
+    {
       "role": "user",
       "content": "# count\n- hello world"
     },
