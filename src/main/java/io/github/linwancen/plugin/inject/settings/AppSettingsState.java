@@ -28,7 +28,7 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
      */
     @NotNull
     public transient LangBean[] langBeans = Arrays.stream(new LangBean[]{
-            LangBean.of("", "JSON5", "", "", "^[{][\"'\\s\\\\]", "[}]$", "", ""),
+            LangBean.of("", "JSON5", "", "", "^[{][&\"'\\s\\\\]", "[}]$", "", ""),
             LangBean.of("", "JSON5", "", "", "^\\[[{\\s\\[\\\\]", "[\\s}\\]]]$", "", ""),
             LangBean.of("", "XML", "", "", "^<[a-zA-Z!?/]", "", "", ""),
             LangBean.of("", "JAVA", "/** @see ", " */", "^(?:com|org|io|cn)\\.", "", "", ""),

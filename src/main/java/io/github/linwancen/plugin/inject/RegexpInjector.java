@@ -98,7 +98,7 @@ public class RegexpInjector implements MultiHostInjector {
         return pattern.matcher(text).find();
     }
 
-    private static boolean isMultiStr(PsiElement parent) {
+    public static boolean isMultiStr(PsiElement parent) {
         PsiElement[] children = parent.getChildren();
         for (PsiElement child : children) {
             if ("+".equals(child.getText())) {

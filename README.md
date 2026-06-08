@@ -9,7 +9,7 @@
 
 JSON value injection Markdown/JSON/ClassName And Edit.
 
-JSON 值注入 Markdown/JSON/ClassName 与左侧点击编辑。
+左侧点击编辑注入语言 与 根据文本内容设置注入。
 
 - Config: settings -> Tools -> JSON Inject
 

@@ -39,7 +39,7 @@ public class EditInjector extends RelatedItemLineMarkerProvider {
         PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) element;
         PsiElement parent = host.getParent();
         PsiLanguageInjectionHost[] hosts;
-        if (parent != null && parent.getText().contains("+")) {
+        if (parent != null && RegexpInjector.isMultiStr(parent)) {
             hosts = PsiTreeUtil.getChildrenOfType(parent, PsiLanguageInjectionHost.class);
         } else {
             hosts = new PsiLanguageInjectionHost[]{host};
