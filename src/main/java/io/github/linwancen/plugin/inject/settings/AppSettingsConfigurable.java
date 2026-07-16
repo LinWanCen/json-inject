@@ -1,6 +1,8 @@
 package io.github.linwancen.plugin.inject.settings;
 
 import com.intellij.openapi.options.Configurable;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.project.ProjectManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,19 +29,22 @@ public class AppSettingsConfigurable implements Configurable {
     @Nullable
     @Override
     public JComponent createComponent() {
-        mySettingsComponent = new AppSettingsComponent();
+        @NotNull Project[] projects = ProjectManager.getInstance().getOpenProjects();
+        mySettingsComponent = new AppSettingsComponent(projects.length > 0 ? projects[0] : null);
         return mySettingsComponent.getPanel();
     }
 
     @Override
     public boolean isModified() {
         @NotNull AppSettingsState settings = AppSettingsState.getInstance();
-        return !mySettingsComponent.getLangBeans().equals(settings.getLangBeans());
+        return !mySettingsComponent.getLangBeans().equals(settings.getLangBeans())
+                || !mySettingsComponent.getEditLangSkip().equals(settings.getEditLangSkip());
     }
 
     @Override
     public void apply() {
         @NotNull AppSettingsState settings = AppSettingsState.getInstance();
+        settings.setEditLangSkip(mySettingsComponent.getEditLangSkip());
         settings.setLangBeans(mySettingsComponent.getLangBeans());
         String langBeans = settings.getLangBeans();
         if (langBeans.equals(mySettingsComponent.getLangBeans())) {
@@ -56,6 +61,7 @@ public class AppSettingsConfigurable implements Configurable {
     }
 
     static void reset(@NotNull AppSettingsState settings, @NotNull AppSettingsComponent mySettingsComponent) {
+        mySettingsComponent.setEditLangSkip(settings.getEditLangSkip());
         mySettingsComponent.setLangBeans(settings.getLangBeans());
     }
 

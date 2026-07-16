@@ -8,6 +8,8 @@ import com.intellij.util.xmlb.XmlSerializerUtil;
 import io.github.linwancen.plugin.inject.LangBean;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -19,9 +21,15 @@ import java.util.stream.Collectors;
         storages = @Storage("JsonInjectGlobal.xml")
 )
 public class AppSettingsState implements PersistentStateComponent<AppSettingsState> {
+    private static final Logger LOG = LoggerFactory.getLogger(AppSettingsState.class);
 
     public static final AppSettingsState DEFAULT_SETTING = new AppSettingsState();
 
+    /**
+     * langId1|langId2
+     */
+    @NotNull
+    public transient Pattern editLangSkip = Pattern.compile("RegExp|MybatisOgnl|Param");
 
     /**
      * fileLang||lang||prefix||suffix||include1||include2||exclude1||exclude2
@@ -59,6 +67,23 @@ public class AppSettingsState implements PersistentStateComponent<AppSettingsSta
         }
     }
 
+
+    @NotNull
+    public String getEditLangSkip() {
+        return editLangSkip.pattern();
+    }
+
+    public void setEditLangSkip(@NotNull String s) {
+        if (s.isBlank()) {
+            this.editLangSkip = DEFAULT_SETTING.editLangSkip;
+        } else {
+            try {
+                this.editLangSkip = Pattern.compile(s);
+            } catch (Exception e) {
+                LOG.error("setEditLangSkip fail:", e);
+            }
+        }
+    }
 
     @NotNull
     public static AppSettingsState getInstance() {
