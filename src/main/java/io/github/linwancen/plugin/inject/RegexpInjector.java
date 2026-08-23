@@ -3,6 +3,7 @@ package io.github.linwancen.plugin.inject;
 import com.intellij.lang.Language;
 import com.intellij.lang.injection.MultiHostInjector;
 import com.intellij.lang.injection.MultiHostRegistrar;
+import com.intellij.openapi.project.DumbService;
 import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.ElementManipulators;
 import com.intellij.psi.PsiElement;
@@ -23,21 +24,24 @@ public class RegexpInjector implements MultiHostInjector {
 
     @Override
     public void getLanguagesToInject(@NotNull MultiHostRegistrar registrar, @NotNull PsiElement context) {
+        PsiFile psiFile = context.getContainingFile();
         if (context instanceof PsiLanguageInjectionHost) {
-            if (Boolean.TRUE.equals(IN_INJECTION.get())) {
-                return;
-            }
-            IN_INJECTION.set(Boolean.TRUE);
-            try {
-                // reference invalid if injected
-                if (context.getReference() != null) {
+            String fileLang = psiFile == null ? null : psiFile.getLanguage().getID();
+            if (psiFile != null && !DumbService.isDumb(psiFile.getProject())
+                    && !"kotlin".equals(fileLang)) {
+                if (Boolean.TRUE.equals(IN_INJECTION.get())) {
                     return;
                 }
-            } finally {
-                IN_INJECTION.remove();
+                IN_INJECTION.set(Boolean.TRUE);
+                try {
+                    // reference invalid if injected
+                    if (context.getReference() != null) {
+                        return;
+                    }
+                } finally {
+                    IN_INJECTION.remove();
+                }
             }
-            PsiFile psiFile = context.getContainingFile();
-            String fileLang = psiFile == null ? null : psiFile.getLanguage().getID();
             PsiLanguageInjectionHost host = (PsiLanguageInjectionHost) context;
             PsiElement parent = host.getParent();
             PsiLanguageInjectionHost[] hosts;
